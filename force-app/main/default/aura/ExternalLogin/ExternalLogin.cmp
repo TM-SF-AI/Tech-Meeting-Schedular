@@ -1,0 +1,165 @@
+<aura:component implements="lightning:isUrlAddressable,force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickAction" access="global" 
+                controller = "ExternalConnectAPI">
+    <aura:attribute name="Zoom" type="Boolean" default = "true"/> 
+    <aura:attribute name="hasError" type="Boolean" default = "true"/> 
+    <aura:attribute name="URl" type="String[]" default="Zoom,Gotomeeting,Join me"/>
+    <aura:attribute name="apiDetails" type="List" />
+    <aura:attribute name="selectedValue" type="String" default="Zoom"/>
+    <aura:attribute name="GoToMeeting" type="Boolean" default = "false"/>
+    <aura:attribute name="JoinMe" type="Boolean" default = "false"/> 
+    <aura:attribute name="Webex" type="Boolean" default = "false"/>
+    <aura:attribute name="goToMeetingUsername" type="String"/>
+    <aura:attribute name="goToMeetingPassword" type="String"/>
+    <aura:attribute name="goToMeetingAPIClientSecret" type="String"/>
+    <aura:attribute name="goToMeetingAPIClientID" type="String"/>
+    <aura:attribute name="joinMeAPIKey" type="String"/>
+    <aura:attribute name="joinMeAPISecret" type="String"/>
+    <aura:attribute name="joinMeRedirectUrl" type="String"/>
+    <aura:attribute name="zoomAPIClientID" type="String"/>
+    <aura:attribute name="zoomAPIClientSecret" type="String"/> 
+    <aura:attribute name="zoomAPIRedirectUrl" type="String"/>
+    <aura:attribute name="webexAPIClientID" type="String"/>
+    <aura:attribute name="webexAPIClientSecret" type="String"/> 
+    <aura:attribute name="webexAPIRedirectUrl" type="String"/> 
+    <aura:attribute name="blueJeansUsername" type="String"/>
+    <aura:attribute name="blueJeansPassword" type="String"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <lightning:card >
+        <div class="box">
+            <p class="formattedtext"><lightning:formattedText value="1. Please select active conference url " /></p>
+            <lightning:select class="slds-size_1-of-2" aura:id="selectUrl" name="select" label="Select conference url" value="{!v.selectedValue}" onchange="{! c.onChange }">
+                <option value="Zoom">Zoom</option>
+                <option value="GoToMeeting">GoToMeeting</option>
+                <option value="Join Me">Join Me</option>
+                <option value="BlueJeans">BlueJeans</option> 
+                <option value="Webex">Webex</option>
+            </lightning:select>
+            
+            <br></br>
+            <p class="formattedtext"><lightning:formattedText value="2. Please fill the app details" /></p>
+            
+            <!-- <lightning:tab label="Outlook">
+                <lightning:progressIndicator currentStep="3" type="base" hasError="false" variant="base">
+                    <lightning:progressStep label="Login" value="1"/>
+                    <lightning:progressStep label="Give Acess" value="2"/>
+                    <lightning:progressStep label="All done" value="3"/>
+                </lightning:progressIndicator>
+                
+                <lightning:button variant="brand-outline" label="Login Outlook" title="Login Zoom" onclick="{! c.openOutlookLogin }" />
+            </lightning:tab>
+            <lightning:tab label="Google">
+                <lightning:progressIndicator currentStep="3" type="base" hasError="false" variant="base">
+                    <lightning:progressStep label="Login" value="1"/>
+                    <lightning:progressStep label="Give Acess" value="2"/>
+                    <lightning:progressStep label="All done" value="3"/>
+                </lightning:progressIndicator>
+                
+                <lightning:button variant="brand-outline" label="Login Google" title="Login Zoom" onclick="{! c.openGoogleLogin }" />   
+            </lightning:tab> -->
+            <aura:if isTrue="{! v.Zoom }">
+                <lightning:tabset variant="scoped">
+                    <lightning:tab label="Zoom">
+                        <!--   <lightning:progressIndicator currentStep="3" type="base" hasError="{!v.hasError}" variant="base">
+                            <lightning:progressStep label="Login" value="1"/>
+                            <lightning:progressStep label="Give Acess" value="2"/>
+                            <lightning:progressStep label="All done" value="3"/>
+                        </lightning:progressIndicator> -->
+                        <lightning:input name="ClientID" label="Zoom API Client ID" placeholder="Enter Client ID" value="{!v.zoomAPIClientID}"/>
+                        <lightning:input type="password" label="Zoom API Client Secret" name="ClientSecret" placeholder="Enter Client Secret" value="{!v.zoomAPIClientSecret}"/>
+                        <lightning:input label="Zoom API Redirect Url" name="RedirectUrl" placeholder="Enter Redirect Url" value="{!v.zoomAPIRedirectUrl}"/>
+                        
+                        <br></br>
+                        <lightning:button variant="brand-outline" label="Save" title="Save" onclick="{! c.saveZoomDetails }" />
+                        <br></br>
+                        <p class="slds-p-vertical_x-small">Please connect your zoom accounts</p>
+                        <lightning:button variant="brand-outline" label="Login Zoom" title="Login Zoom" onclick="{! c.getZoomDetails }" />
+                    </lightning:tab>
+                </lightning:tabset>
+                <aura:set attribute="else">
+                    <aura:if isTrue="{! v.GoToMeeting }">
+                        <lightning:tabset variant="scoped">
+                            <lightning:tab label="GoToMeeting">
+                                <!--<lightning:progressIndicator currentStep="3" type="base" hasError="{!v.hasError}" variant="base">
+                                    <lightning:progressStep label="Login" value="1"/>
+                                    <lightning:progressStep label="Give Acess" value="2"/>
+                                    <lightning:progressStep label="All done" value="3"/> 
+                                </lightning:progressIndicator>-->
+                                <lightning:input name="Username" label="GoToMeeting Username " placeholder="Enter Username" value="{!v.goToMeetingUsername}"/>
+                                <lightning:input type="password" label="GoToMeeting Password" name="Password" placeholder="Enter Password" value="{!v.goToMeetingPassword}"/>
+                                <lightning:input name="ClientID" label="GoToMeeting API Client ID " placeholder="Enter Client ID " value="{!v.goToMeetingAPIClientID}"/>
+                                <lightning:input type="password" label="GoToMeeting API Client Secret" name="ClientSecret" placeholder="Enter Client Secret" value="{!v.goToMeetingAPIClientSecret}"/>
+                                <br></br>
+                                <lightning:button variant="brand-outline" label="Save" title="Save" onclick="{! c.saveGotoMeetingDetails }" />
+                                <br></br>
+                                <p class="slds-p-vertical_x-small">Please connect your gotomeeting accounts</p>
+                                <lightning:button variant="brand-outline" label="Login GoToMeeting" title="Login GoToMeeting" onclick="{! c.getGotomeetingDetails }" />
+                            </lightning:tab>
+                        </lightning:tabset>
+                        <aura:set attribute="else">
+                            <aura:if isTrue="{! v.JoinMe }">
+                                <lightning:tabset variant="scoped">
+                                    <lightning:tab label="Join Me">
+                                        <!-- <lightning:progressIndicator currentStep="3" type="base" hasError="{!v.hasError}" variant="base">
+                                        <lightning:progressStep label="Login" value="1"/>
+                                        <lightning:progressStep label="Give Acess" value="2"/>
+                                        <lightning:progressStep label="All done" value="3"/>
+                                    </lightning:progressIndicator> -->
+                                        <lightning:input name="Key" label="JoinMe API Key" placeholder="Enter Key" value="{!v.joinMeAPIKey}"/>
+                                        <lightning:input type="password" label="JoinMe API Secret" name="Secret" placeholder="Enter Secret" value="{!v.joinMeAPISecret}"/>
+                                        <lightning:input name="RedirectUrl" label="JoinMe Redirect Url" placeholder="Enter Redirect Url" value="{!v.joinMeRedirectUrl}"/>
+                                        <br></br>
+                                        <lightning:button variant="brand-outline" label="Save" title="Save" onclick="{! c.savejoinMeDetails }" />
+                                        <br></br>
+                                        <p class="slds-p-vertical_x-small">Please connect your join me accounts</p>
+                                        <lightning:button variant="brand-outline" label="Login JoinMe" title="Login JoinMe" onclick="{! c.getJoinmeDetails }" />
+                                    </lightning:tab>
+                                </lightning:tabset>
+                                <aura:set attribute="else">
+                                    <aura:if isTrue="{! v.Webex }">
+                                        <lightning:tabset variant="scoped">
+                                            <lightning:tab label="Webex">
+                                                <lightning:input name="Key" label="Webex API Client ID	" placeholder="Enter Client ID	" value="{!v.webexAPIClientID}"/>
+                                                <lightning:input type="password" label="Webex API Client Secret" name="Secret" placeholder="Enter Client Secret" value="{!v.webexAPIClientSecret}"/>
+                                                <lightning:input name="RedirectUrl" label="Webex Redirect Url" placeholder="Enter Redirect Url" value="{!v.webexAPIRedirectUrl}"/>
+                                                <br></br>
+                                                <lightning:button variant="brand-outline" label="Save" title="Save" onclick="{! c.saveWebexDetails }" />
+                                                <br></br>
+                                                <p class="slds-p-vertical_x-small">Please connect your webex me accounts</p>
+                                                <lightning:button variant="brand-outline" label="Login Webex" title="Login Webex" onclick="{! c.openWebexController }" />
+                                            </lightning:tab>
+                                        </lightning:tabset>
+                                        <aura:set attribute="else">
+                                            <lightning:tabset variant="scoped">
+                                              <!--    <lightning:tab label="RingCentral">
+                                                    <lightning:input name="Key" label="RingCentral API Client ID	" placeholder="Enter Client ID	" value="{!v.ringcentralAPIClientID}"/>
+                                                    <lightning:input type="password" label="RingCentral API Client Secret" name="Secret" placeholder="Enter Client Secret" value="{!v.ringcentralAPIClientSecret}"/>
+                                                    <lightning:input name="RedirectUrl" label="RingCentral Redirect Url" placeholder="Enter Redirect Url" value="{!v.ringcentralAPIRedirectUrl}"/>
+                                                    <br></br>
+                                                    <lightning:button variant="brand-outline" label="Save" title="Save" onclick="{! c.saveRingCentralDetails }" />
+                                                    <br></br>
+                                                    <p class="slds-p-vertical_x-small">Please connect your RingCentral  accounts</p>
+                                                    <lightning:button variant="brand-outline" label="Login RingCentral" title="Login RingCentral" onclick="{! c.openRingCentralController }" />
+                                                </lightning:tab>-->
+                                                    <lightning:tab label="BlueJeans">
+                                            <lightning:input name="Username" label="BlueJeans Username" placeholder="Enter Username	" value="{!v.blueJeansUsername}"/>
+                                            <lightning:input type="password" label="BlueJeans Password" name="Password" placeholder="Enter Password" value="{!v.blueJeansPassword}"/>
+                                            <br></br>
+                                            <lightning:button variant="brand-outline" label="Save" title="Save" onclick="{!c.saveBlueJeansDetails }" />
+                                            <br></br> 
+                                            <p class="slds-p-vertical_x-small">Please connect your BlueJeans accounts</p>
+                                             <lightning:button variant="brand-outline" label="Login BlueJeans" title="Login BlueJeans" onclick="{!c.openBlueJeansController }" />
+                                        </lightning:tab> 
+                                            </lightning:tabset>
+                                        </aura:set>
+                                    </aura:if>
+                                </aura:set>
+                            </aura:if>
+                        </aura:set>
+                    </aura:if> 
+                </aura:set>
+            </aura:if> 
+            
+            
+        </div>
+    </lightning:card>
+</aura:component>

@@ -1,0 +1,191 @@
+<aura:component controller="CreateMeetings" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes" access="global" >
+    <aura:attribute name="newMeeting" type="CustomerMeetings__c" default="{ 'sobjectType': 'CustomerMeetings__c',
+                                                                          'CustomerName__c' : '',
+                                                                          'Email__c':'',
+                                                                          'Phone__c' : '',
+                                                                          'Company__c' : '',
+                                                                          'Subject__c' : ''
+                                                                          }"/>
+    <aura:handler event="aura:waiting" action="{!c.showSpinner}"/>
+    <aura:handler event="aura:doneWaiting" action="{!c.hideSpinner}"/>
+    
+    <!--component attributs -->
+    <aura:attribute name="selectedConvertedTime"  type="String" access="global"/>
+    <aura:attribute name="fullAddress" type="String"/>
+    <aura:attribute name="mapMarkersData" type="Object"/>
+    <aura:attribute name="zoomLevel" type="Integer" default="12" />
+    <aura:attribute name="spinner" type="boolean" default="FALSE"/>
+    <aura:attribute name="meetingTimes" type="List" access="global"/>
+    <aura:attribute name="meetingDates" type="List" access="global"/>
+    <aura:attribute name="logo" type="String" access="global"/>
+    <aura:attribute name="staffcount" type="Integer" access="global"/>
+    <aura:attribute name="isInperson" type="Boolean" default="false" access="global"/>
+    <aura:attribute name="orgtimezone" type="String" access="global"/>
+    <aura:attribute name="timezonelist" type="List" access="global"/>
+    <aura:attribute name="servicelist" type="List" access="global"/>
+    <aura:attribute name="selectedService" type="String" access="global"/>
+    <aura:attribute name="selectedtimetest" type="String" access="global"/>
+    <aura:attribute name="holidaylist" type="List" access="global"/>
+    <aura:attribute name="availabletime" type="List" access="global"/>
+    <aura:attribute name="todaysDate" type="Object" access="global"/>
+    <aura:attribute name="selectedDate" type="Date" access="global"/>
+    <aura:attribute name="selectedTime" type="String" access="global"/>
+    <aura:attribute name="tempTimeList" type="Map" access="global"/>
+    <aura:attribute name="selectedTimeZone" type="String" access="global"/>
+    <aura:attribute name="showModal" type="boolean" default="false" access="global"/>
+    <aura:attribute name="variant" type="String" default="neutral"/>
+    <aura:attribute name="meetingoptions" type="List" default="[
+                                                               {'label': 'Phone', 'value': 'Phone'},
+                                                               {'label': 'In-person', 'value': 'In-person'},
+                                                               {'label': 'Video Conference', 'value': 'Video Conference'}
+                                                               ]" access="global"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <lightning:card title="">
+        <!--loading spinner start-->
+        
+        <aura:if isTrue="{!v.spinner}">
+            <div aura:id="spinnerId" class="slds-spinner_container">
+                <div class="slds-spinner--brand  slds-spinner slds-spinner--large slds-is-relative" role="alert"> <span class="slds-assistive-text">Loading...</span>
+                    <div class="slds-spinner__dot-a"></div>
+                    <div class="slds-spinner__dot-b"></div>
+                </div>
+            </div>
+        </aura:if>
+        <!-- Loading spinner end-->
+        <div class="top_header slds-clearfix">
+            <div class="container">
+                <div class="left-logo"> <img class="imgclass" src="{!v.logo}"/> </div>
+                <h1>Schedule a meeting with us</h1>
+            </div>
+        </div>
+        <div class="newMeetingForm" aria-labelledby="newMeetingForm">
+            <aura:if isTrue="{!v.showModal}">
+                <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" 
+                         aria-modal="true" aria-describedby="modal-content-id-1" 
+                         class="slds-modal slds-fade-in-open">
+                    <div class="slds-modal__container">
+                        <header class="slds-modal__header">
+                            <lightning:buttonIcon iconName="utility:close"
+                                                  onclick="{! c.hideModel }"
+                                                  alternativeText="close"
+                                                  variant="bare-inverse"
+                                                  class="slds-modal__close"/>
+                            <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate"> <b>Thanks for visiting!</b> </h2>
+                        </header>
+                        <!--Modal/Popup Box Body Starts here-->
+                        <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                            <p>Dear Customer, thank you for showing your interest in our service.
+                                Our experts will contact you soon. </p>
+                        </div>
+                        <!--Modal/Popup Box Footer Starts here-->
+                        <footer class="slds-modal__footer">
+                            <lightning:button variant="brand" label="OK" title="OK" onclick="{!c.hideModel}"/>
+                        </footer>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open"></div>
+            </aura:if>
+            <div class="container">
+                <lightning:layout multipleRows="true">
+                    <lightning:layoutItem size="4">
+                        <h2 class="slds-page-header">Personal Details</h2>
+                        <lightning:input  type="text" label="Name" class="inputWidthTexts" autocomplete="none"
+                                         value="{!v.newMeeting.CustomerName__c}" required="true"
+                                         messageWhenValueMissing = "Please enter name"/>
+                        <lightning:input type="email" label="Email" class="inputWidthTexts" autocomplete="none"
+                                         value="{!v.newMeeting.Email__c}" required="true"
+                                         messageWhenValueMissing = "Please enter email"
+                                         messageWhenTypeMismatch="Enter a valid email address"
+                                         />
+                        <lightning:input type="phone" label="Phone" class="inputWidthTexts" autocomplete="none"
+                                         value="{!v.newMeeting.Phone__c}" required="true"  pattern="[0-9]*" 
+                                         messageWhenPatternMismatch="Please use only numbers."
+                                         messageWhenValueMissing = "Please enter phone"/>
+                        <lightning:input type="text" label="Company" class="inputWidthTexts" autocomplete="none"
+                                         value="{!v.newMeeting.Company__c}" required="true"
+                                         messageWhenValueMissing = "Please enter company"/>
+                    </lightning:layoutItem>
+                    <lightning:layoutItem size="4">
+                        <h2 class="slds-page-header">Appointment Type and Service</h2>
+                        <lightning:radioGroup name="radioButtonGroup"
+                                              label="Schedule meeting over:"
+                                              options="{! v.meetingoptions }"
+                                              value="{! v.newMeeting.MeetingSource }"
+                                              messageWhenValueMissing = "Please select source"
+                                              onchange="{! c.handleradioGroup }"
+                                              type="button" required="true"/>
+                        <lightning:select class="inputTimeZoneWidth" aura:id="servicelist" label="Select Service" 
+                                          onchange="{! c.onChangeServices}" >
+                            <aura:iteration items="{!v.servicelist}" var="ser">
+                                <option value="{!ser.Name}" text="{!ser.Name}"></option>
+                            </aura:iteration>
+                        </lightning:select>
+                        <aura:if isTrue="{!v.isInperson}">
+                            <lightning:formattedtext value="Please provide the address:"/>
+                            <lightning:layout  multipleRows="true">
+                                <lightning:layoutItem size="6">
+                                    <lightning:input  type="text" label="Enter Street" class="inputWidthLocations" autocomplete="none"
+                                                     value="{!v.newMeeting.Street__c}" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="6">
+                                    <lightning:input type="text" label="Enter City" class="inputWidthLocations" autocomplete="none"
+                                                     value="{!v.newMeeting.City__c}" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="6">
+                                    <lightning:input type="text" label="Enter PostalCode" class="inputWidthLocations" autocomplete="none"
+                                                     value="{!v.newMeeting.PostalCode__c}" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="6">
+                                    <lightning:input type="text" label="Enter State" class="inputWidthLocations" autocomplete="none"
+                                                     value="{!v.newMeeting.State__c}" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="6">
+                                    <lightning:input type="text" label="Enter Country" class="inputWidthLocations" autocomplete="none"
+                                                     value="{!v.newMeeting.Country__c}" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="6">
+                                    <lightning:button label="Check Location" class="slds-m-top--large" variant="brand" onclick="{!c.checkLocationOnMap}"/>
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="12">
+                                    <aura:if isTrue="{!v.mapMarkersData.length > 0}" >
+                                        <p><b>
+                                            <lightning:formattedText value="Check if your address is correct:" />
+                                            </b></p>
+                                        <lightning:map mapMarkers="{! v.mapMarkersData }"
+                                                       zoomLevel="{! v.zoomLevel }"/>
+                                    </aura:if>
+                                </lightning:layoutItem>
+                            </lightning:layout>
+                        </aura:if>
+                    </lightning:layoutItem>
+                    <lightning:layoutItem size="4">
+                        <h2 class="slds-page-header">Meeting Details</h2>
+                        <lightning:input class="inputWidthDate" type="date" autocomplete="none"
+                                         value="{!v.selectedDate}" label="Select Date" default="{!v.todaysDate}"
+                                         min="{!v.todaysDate}" required="true" onchange="{! c.onChangeTimeZone}"/>
+                        <lightning:select class="inputTimeZoneWidth" aura:id="timezonelist" label="Select TimeZone" required="true" onchange="{! c.onChangeTimeZone}" value="{!v.selectedTimeZone}">
+                            <aura:iteration items="{!v.timezonelist}" var="zoneList">
+                                <option value="{!zoneList}" text="{!zoneList}"></option>
+                            </aura:iteration>
+                        </lightning:select>
+                        <aura:if isTrue="{!not(empty(v.availabletime))}">
+                            <p><lightning:formattedText value="Available time slots:" /></p>
+                        </aura:if>
+                        <aura:iteration items="{!v.availabletime}" var="time" indexVar="index">
+                            <div class="time_slots">
+                                <lightning:button label="{!time}" name="{!index}" variant="{!v.selectedtimetest== index ? 'brand' : 'brand-outline'}"
+                                                  value="{!time}" onclick="{!c.lightningButtonClick}" />
+                            </div>
+                        </aura:iteration>
+                        <lightning:input type="text" label="Subject" required="true" class="inputWidthTexts" autocomplete="none"
+                                         name="Subject" value="{!v.newMeeting.Subject__c}" messageWhenValueMissing = "Please enter subject"/>
+                        <lightning:textarea class="inputWidthtextarea" label="Description" value="{!v.newMeeting.Description__c}"/>
+                        <br/>    
+                        <lightning:button label="Cancel" class="slds-m-bottom--medium" variant="brand" onclick="{!c.cancelForm}"/>
+                            <lightning:button label="Schedule" class="slds-m-bottom--medium" variant="brand" onclick="{!c.submitForm}"/>
+                    </lightning:layoutItem>
+                </lightning:layout>
+            </div>
+        </div>
+    </lightning:card>
+</aura:component>

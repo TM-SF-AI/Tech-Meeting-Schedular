@@ -1,0 +1,7 @@
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+    <lightning:card  title="Click to view app's set-up instructions:">
+        <div class="slds-align_absolute-center">
+            <lightning:button variant="brand-outline" label="View" title="View" onclick="{! c.handleClick }" />
+        </div>
+    </lightning:card>
+</aura:component>

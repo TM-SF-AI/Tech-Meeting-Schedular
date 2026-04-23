@@ -1,0 +1,98 @@
+<apex:page renderAs="pdf">
+    <apex:form >
+        <apex:pageBlock title="INSTRUCTIONS">
+            <apex:outputPanel styleClass="pageCSS">
+                <p>1. Set up for Guest Users (Customers):</p>
+                <ul>
+                    <li>Define the business hours:  setup> company settings > business hours > set hours,timezone and make that business hour as default.</li>
+                    <li>Define Holidays:  setup> company settings > Holidays > set dates accordingly.</li>
+                    <li>Assign "Guest User Permissions" permission set to the guest user profile or you can follow step 4 directly.</li>
+                    <li><b>Note: </b>Slots will be displayed according to org's default timezone.</li>
+                </ul>
+                <p>2. Kindly add "maps.a.forceusercontent.com" in setup > Security >Whitelisted URLs for Redirects and then goto setup > remote site settings > Add "maps.a.forceusercontent.com" .</p>
+                <p>3. Kindly create a new custom site, check on Active checkbox, choose a default record owner, choose "MeetingSchedular" as <b>Active Site Home Page</b>,
+                    choose "InMaintenance" as <b>Inactive Site Home Page</b>, and choose "SiteTemplate" as <b>Site Template</b>.
+                    After saving the site details, please follow below steps:</p>
+                <ul>
+                    <li>Click on Public Access Settings button > Custom App Settings > Check Visible and default for "TM Meeting Scheduler".</li>
+                    <li>Scroll below to Custom object permissions and follow the same as show in image: </li><br/>
+                    <apex:image id="Image1" value="{!$Resource.Image1}" width="700" height="300"/>
+                    <li>On site detail page scroll down to Site Vf pages > Edit > Select "MeetingSchedular" and move it to "Enabled Visualforce Pages" section > Save.</li>
+                    <li>On Enabled Apex Class Access > Edit > Select "CreateMeetings" and move it to "Enabled Apex Classes" section > Save.</li>
+                </ul>
+                <p>4. Goto setup > sharing settings > Organization-Wide Defaults >Edit > For User object select "Public Read Only" for both, then scroll to bottom and uncheck > Secure guest user record access.</p>
+                <br/>
+                <p>5. Follow below links to set up Lightning Sync for Google Calendar: </p>
+                <ul><li>"https://trailhead.salesforce.com/en/content/learn/modules/gmail_integration/gmail_integration_unit_2".</li>
+                    <li>"https://help.salesforce.com/articleView?id=lightning_sync_admin_google_prep_google.htm&amp;type=5".</li>
+                </ul>
+                <p>6. Follow below links to set up Lightning Sync for Outlook Calendar:  </p>
+                <ul><li>"https://trailhead.salesforce.com/en/content/learn/modules/outlook_integration".</li>
+                    <li>"https://help.salesforce.com/articleView?id=productivity_sync_exchange_admin_overview.htm&amp;type=5".</li>
+                </ul>
+                <p>7. For Admin Panel Tab :</p>
+                <ul>
+                    <li> Company's logo URL: this logo will be displayed to the customers who will be filling up the meeting form.</li>
+                    <li> Company's Website: this will help you to redirect the customers back to the website when they submit the form.</li>
+                    <li>Slot Interval: You have to provide the interval between two time slots for example
+                        if interval is "30" then slots will be displayed like- 8:00, 8:30, 9:00, 9:30 etc.
+                    </li>
+                    <li>Add Services: You have to add the services provided by your company, the added services will be displayed in a 
+                        dropdown on meeting form. The customer will then choose the service he/she is interested in.
+                    </li>
+                    <li>Add Company Staff: You have to add the number of staff/experts that will be avilable for the meeting according to their
+                        their availability. 
+                        <br/><b>Note:</b> Slot's availability will be displayed on basis of number of staff's count. If total number of staff added (from admin panel) is 5, then we can display a single slot
+                        to 5 customers and slots can be booked accordingly.
+                    </li>
+                </ul>
+                
+                <p>8. For Conference App Config Tab:</p>
+                <p>[A] For Zoom Conference:</p>
+                <ul><li>Create an app on https://marketplace.zoom.us/ </li>
+                    <li>Set rediect URL:  https://<b>yourdomainname</b>.visualforce.com/apex/ZoomAuth</li>
+                    <li>Give all permissions to the app from app's developer/sandbox account.</li>
+                    <li>User need to select conference app (by default it will be zoom) from dropdown on config tab in salesforce.</li>
+                    <li>User need to fill following API details: API client id, API client secret, and API redirect URL.</li>
+                    <li>Click on Save button. </li>
+                    <li>After saving the credentials, user need to click on the login button.</li>
+                </ul>
+                <p>[B] For JoinMe Conference:</p>
+                <ul><li>Create an app on https://developer.join.me/ </li>
+                    <li>Set rediect URL:  https://<b>yourdomainname</b>.visualforce.com/apex/JoinMeVFPage</li>
+                    <li>Give all permissions to the app from app's developer/sandbox account.</li>
+                    <li>User need to select Join Me conference app from dropdown on Config tab in salesforce.</li>
+                    <li>User need to fill following API details: API key, API secret, and API redirect URL.</li>
+                    <li>Click on Save button.</li> 
+                    <li>After saving the credentials, user need to click on the login button.</li>
+                </ul>
+                <br/>
+                <br/>
+                <!-- <p>[C] For GotoMeeting Conference:</p>
+<ul><li>Create an app on https://developer.goto.com/ </li>
+<li>Give all permissions to the app from app's developer/sandbox account.</li>
+<li>User need to select GotoMeeting conference app from dropdown on config tab in salesforce.</li>
+<li>User need to fill following API details: Username, Password, API Client Secret, and API Customer Key.</li>
+<li>Click on Save button. 
+
+<li>After saving the credentials, user need to click on the login button.</li>
+</ul> -->
+                <p>[C] For Bluejeans Conference:</p>
+                <ul>
+                    <li>User need to select BlueJeans conference app from dropdown on config tab in salesforce.</li>
+                    <li>User need to fill following API details: Username,and Password.</li>
+                    <li>Click on Save button.</li> 
+                </ul> 
+                <p>[D] For Webex Conference:</p>
+                <ul><li>Go to https://developer.webex.com/docs/integrations, then click on Create an integration app.</li>
+                    <li>Set rediect URL:  "https://<b>yourdomainname</b>.visualforce.com/apex/WebexAuth"</li>
+                    <li>Give all permissions to the app from app's developer/sandbox account.</li>
+                    <li>User need to select Webex conference app from dropdown on config tab in salesforce.</li>
+                    <li>User need to fill following API details:  API Client ID, Redirect Url, and API Client Secret.</li>
+                    <li>Click on Save button. </li>
+                    <li>After saving the credentials, user need to click on the login button.</li>
+                </ul>
+            </apex:outputPanel>
+        </apex:pageBlock>
+    </apex:form>
+</apex:page>

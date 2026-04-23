@@ -1,0 +1,73 @@
+<aura:component implements="lightning:isUrlAddressable,force:appHostable,flexipage:availableForAllPageTypes" 
+                access="global" controller = "AdminPanelController">
+  <aura:attribute name="logoURL" type="String"/>
+  <aura:attribute name="website" type="String"/>
+  <aura:attribute name="numberofstaff" type="Integer"/>
+  <aura:attribute name="interval" type="Integer"/>
+  <aura:attribute name="readonlyview" type="Boolean" default = "true"/>
+  <aura:attribute name="editableview" type="Boolean" default = "false"/>
+  <aura:attribute name="readonlyviewWeb" type="Boolean" default = "true"/>
+  <aura:attribute name="editableviewWeb" type="Boolean" default = "false"/>
+  <aura:attribute name="readonlyviewStaff" type="Boolean" default = "true"/>
+  <aura:attribute name="editableviewStaff" type="Boolean" default = "false"/>
+  <aura:attribute name="readonlyviewInterval" type="Boolean" default = "true"/>
+  <aura:attribute name="editableviewInterval" type="Boolean" default = "false"/>
+  <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+  <lightning:card title="">
+    <div class="top_header">
+      <div class="container slds-align_absolute-center">
+      	<h1>Pre-requisites before setting up TM Meeting Schedular App:</h1>
+      </div>
+    </div>
+    <div class="container">
+      <lightning:layout multipleRows="">
+        <lightning:layoutItem size="4">
+          <lightning:formattedText class="heading" value="1. Provide company's logo URL:" />
+          <aura:if isTrue="{!v.readonlyview}">
+            <lightning:input label="Company logo URL" type="String" disabled="true" value="{!v.logoURL}" placeholder="ex: https://www.technologymindz.com/wp-content/uploads/2019/08/tm-logo.png"/>
+            <lightning:button class="slds-m-top--small" variant="brand" label="Edit" title="Edit" onclick="{! c.editURL}" />
+          </aura:if>
+          <aura:if isTrue="{!v.editableview}">
+            <lightning:input label="Company logo URL" type="String" value="{!v.logoURL}" placeholder="ex: https://www.technologymindz.com/wp-content/uploads/2019/08/tm-logo.png" />
+            <lightning:button class="slds-m-top--small" variant="brand-outline" label="Cancel" title="Cancel" onclick="{! c.cancelEditing }" />
+            <lightning:button class="slds-m-top--small" variant="brand" label="Save" title="Save" onclick="{! c.saveURL}" />
+          </aura:if>
+        </lightning:layoutItem>
+        <lightning:layoutItem size="4">
+          <lightning:formattedText class="heading" value="2. Provide company's website (redirect URL) :" />
+          <aura:if isTrue="{!v.readonlyviewWeb}">
+            <lightning:input label="Company's Website" type="String" disabled="true" value="{!v.website}" placeholder="ex: www.technologymindz.com"/>
+            <lightning:button class="slds-m-top--small" variant="brand" label="Edit" title="Edit" onclick="{! c.editWeb}" />
+          </aura:if>
+          <aura:if isTrue="{!v.editableviewWeb}">
+            <lightning:input label="Company's Website" type="String" value="{!v.website}" placeholder="ex: www.technologymindz.com" />
+            <lightning:button class="slds-m-top--small" variant="brand-outline" label="Cancel" title="Cancel" onclick="{! c.cancelWeb }" />
+            <lightning:button class="slds-m-top--small" variant="brand" label="Save" title="Save" onclick="{! c.saveWeb}" />
+          </aura:if>
+        </lightning:layoutItem>
+        <lightning:layoutItem size="4">
+          <lightning:formattedText class="heading" value="3. Provide the interval between all time slots:" />
+          <aura:if isTrue="{!v.readonlyviewInterval}">
+            <lightning:input label="interval (minutes)" type="Integer" disabled="true" value="{!v.interval}"/>
+            <lightning:button class="slds-m-top--small" variant="brand" label="Edit" title="Edit" onclick="{! c.editInterval}" />
+          </aura:if>
+          <aura:if isTrue="{!v.editableviewInterval}">
+            <lightning:input label="interval (minutes)" type="Integer" value="{!v.interval}"/>
+            <lightning:button class="slds-m-top--small" variant="brand-outline" label="Cancel" title="Cancel" onclick="{! c.cancelInterval }" />
+            <lightning:button class="slds-m-top--small" variant="brand" label="Save" title="Save" onclick="{! c.saveInterval}" />
+          </aura:if>
+        </lightning:layoutItem>
+      </lightning:layout>
+      <lightning:layout multipleRows="">
+        <lightning:layoutItem size="6">
+          <lightning:formattedText class="heading slds-m-bottom--small" value="4. Add the services provided by your company:" />
+          <c:AddCompanyServices/>
+        </lightning:layoutItem>
+        <lightning:layoutItem size="6">
+          <lightning:formattedText class="heading slds-m-bottom--small" value="5. Select the staff/expert who will be available for meetings:" />
+          <c:StaffListComponent/>
+        </lightning:layoutItem>
+      </lightning:layout>
+    </div>
+  </lightning:card>
+</aura:component>

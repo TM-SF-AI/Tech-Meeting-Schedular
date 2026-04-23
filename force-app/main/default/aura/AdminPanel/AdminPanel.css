@@ -1,0 +1,59 @@
+.THIS .slds-card__header {
+    padding: 0;
+    margin: 0;
+}
+.THIS .slds-card__body {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+.THIS .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+.THIS .top_header {
+    background-color: #0a192b;
+    padding: 10px 0;
+	color:white;
+	margin-bottom:25px;
+}
+.THIS .top_header h1 {
+    font-size: 1.5em;
+}
+.THIS .slds-size_4-of-12 {
+    width: calc(100%/3 - 10px);
+	margin-bottom:15px;
+}
+.THIS .slds-size_6-of-12 {
+    width: calc(100%/2 - 8px);
+	margin-bottom:10px;
+}
+.THIS .slds-size_4-of-12, .THIS .slds-size_6-of-12 {
+    box-shadow: 0 0 10px rgba(0,0,0,.3);
+    padding: 15px;
+    border-radius: 4px;	
+}
+.THIS .slds-size_4-of-12:not(:last-of-type), .THIS .slds-size_6-of-12:not(:last-of-type) {
+    margin-right: 15px;
+}
+.THIS .heading {
+    font-size: 1.1em;
+    line-height: normal;
+    font-weight: bold;    
+    display: block;
+}
+.THIS .slds-size_4-of-12  .heading {
+	min-height: 70px;
+}
+.THIS .slds-scrollable td lightning-input .slds-form-element__label {
+    display: none;
+}
+.THIS .slds-scrollable {
+    max-height: 180px;
+}
+.THIS .slds-scrollable tr th:last-of-type, .THIS .slds-scrollable tr td:last-of-type {
+    text-align: center;
+}
+.THIS .slds-scrollable .slds-icon-utility-delete svg {
+    fill: red;
+}

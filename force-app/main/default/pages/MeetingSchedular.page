@@ -1,0 +1,13 @@
+<apex:page cache="false" showheader="false">
+    <apex:includeLightning />
+    <div style="width:100%;height:100%;" id="lexContainer" />
+    <script>
+    $Lightning.use("c:MeetingSchedulePageApp", function() {
+        $Lightning.createComponent("c:MeetingSchedulePage",
+                                   { },
+                                   "lexContainer",
+                                   function(component) {
+                                   });
+    });
+    </script>
+</apex:page>
